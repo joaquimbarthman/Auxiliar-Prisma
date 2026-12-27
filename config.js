@@ -74,6 +74,7 @@ export function loadConfig(env = process.env) {
     discordUser: required(env, "DISCORD_USER"),
     twitchClient: env.CLIENT_TWITCH?.trim() || "",
     twitchSecret: env.SECRET_TWITCH?.trim() || "",
+    steamGridDbKey: env.STEAM_API_KEY?.trim() || "",
     supabaseUrl,
     supabaseServiceRoleKey: hasSupabaseKey
       ? required(env, "SUPABASE_SERVICE_ROLE_KEY")

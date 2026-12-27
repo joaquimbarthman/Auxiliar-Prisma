@@ -21,6 +21,7 @@ DISCORD_SERVER=id_do_servidor
 DISCORD_USER=id_do_usuario_monitorado
 CLIENT_TWITCH=client_id_da_twitch
 SECRET_TWITCH=client_secret_da_twitch
+STEAM_API_KEY=
 PORT=3000
 
 # Use 1 somente se a hospedagem utilizar um unico proxy reverso confiavel.
@@ -37,6 +38,10 @@ SUPABASE_TABLE=profile_views
 
 O arquivo `.env` e ignorado pelo Git para evitar o envio de credenciais ao
 repositorio.
+
+Para habilitar a busca de icones de jogos, preencha `STEAM_API_KEY` com uma
+chave do [SteamGridDB](https://www.steamgriddb.com/profile/preferences/api) e
+reinicie o backend. Em producao, configure a variavel nos segredos da hospedagem.
 
 ## Publicacao segura
 
@@ -71,6 +76,10 @@ compartilhado para os limites antes de escalar horizontalmente.
 ## Rotas
 
 - `GET /api/status`: retorna presenca, jogo ou Spotify do usuario monitorado.
+  Para jogos (`type: 1`), `img` exibe o icone do jogo ou a capa da IGDB.
+  A busca no SteamGridDB roda em segundo plano e repete falhas temporarias
+  ate tres tentativas por chamada. Enquanto a busca estiver em andamento,
+  `img` pode usar a capa da IGDB.
 - `GET /api/uid-geral`: retorna o identificador persistente da instalacao.
 - `POST /api/profile-view`: registra um visitante unico.
 - `POST /api/sync-uids`: restaura identificadores de visitantes.
