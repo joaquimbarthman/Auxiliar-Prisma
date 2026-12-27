@@ -37,6 +37,6 @@ export function configureSecurity(app, env = process.env) {
 export const globalLimiter = limiter({ windowMs: 15 * 60 * 1000, limit: 300 });
 export const statusLimiter = limiter({ windowMs: 60 * 1000, limit: 60 });
 export const profileViewLimiter = limiter({
-  windowMs: 24 * 60 * 60 * 1000,
-  limit: 3,
+  windowMs: 60 * 1000,
+  limit: 10,
 });

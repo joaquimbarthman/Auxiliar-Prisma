@@ -69,8 +69,8 @@ npm start
 A API fica disponivel em `http://localhost:3000` por padrao.
 
 A API aplica limites por endereco IP: 300 requisicoes a cada 15 minutos,
-60 consultas de status por minuto e 3 tentativas de registro de visitante por
-dia. Em ambientes com mais de uma instancia, configure um armazenamento
+60 consultas de status por minuto e 10 tentativas de registro de visitante por
+minuto. Em ambientes com mais de uma instancia, configure um armazenamento
 compartilhado para os limites antes de escalar horizontalmente.
 
 ## Rotas
