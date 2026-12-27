@@ -1,8 +1,16 @@
 import { statusLimiter } from "../security.js";
+import { createImageColorService } from "../services/image-color.js";
 
 export function registerStatusRoute(
   app,
-  { client, serverId, userId, obterJogo, getGameIcon },
+  {
+    client,
+    serverId,
+    userId,
+    obterJogo,
+    getGameIcon,
+    getImageColor = createImageColorService(),
+  },
 ) {
   let ultimoJogo = "";
   let tempoInicioJogo = "";
@@ -22,6 +30,10 @@ export function registerStatusRoute(
 
   app.get("/api/status", statusLimiter, async (req, res) => {
     const requestTimestamp = Date.now();
+    async function respondWithColor(activity) {
+      return res.json({ ...activity, cor: await getImageColor(activity.img) });
+    }
+
     try {
       if (!client.isReady()) {
         return res.status(503).json({
@@ -81,7 +93,7 @@ export function registerStatusRoute(
         ultimaAtividadeNome = jogo.name;
         ultimaAtividadeProdutor = detalhes?.desenvolvedor || null;
         ultimaAtividadeLink = null;
-        return res.json({
+        return await respondWithColor({
           ...base,
           type: 1,
           name: jogo.name,
@@ -118,7 +130,7 @@ export function registerStatusRoute(
         ultimaAtividadeNome = nomeMusica;
         ultimaAtividadeProdutor = artistaMusica;
         ultimaAtividadeLink = linkMusica;
-        return res.json({
+        return await respondWithColor({
           ...base,
           type: 2,
           name: nomeMusica,
@@ -138,7 +150,7 @@ export function registerStatusRoute(
       }
       ultimaMusica = "";
 
-      return res.json({
+      return await respondWithColor({
         ...base,
         type: 0,
         genre: ultimaAtividadeGenero,
