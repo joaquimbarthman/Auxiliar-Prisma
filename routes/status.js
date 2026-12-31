@@ -80,9 +80,10 @@ export function registerStatusRoute(
       };
 
       if (jogo) {
-        const initialIcon = getGameIcon(jogo);
-        const detalhes = await obterJogo(jogo.name);
-        const icon = initialIcon === undefined ? getGameIcon(jogo) : initialIcon;
+        const [icon, detalhes] = await Promise.all([
+          getGameIcon(jogo),
+          obterJogo(jogo.name),
+        ]);
         const imagem = icon ?? detalhes?.capa ?? null;
         if (jogo.name !== ultimoJogo) {
           ultimoJogo = jogo.name;

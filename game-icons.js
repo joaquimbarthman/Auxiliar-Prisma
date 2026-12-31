@@ -52,7 +52,7 @@ export function createGameIconResolver({ apiKey, request = fetch, now = Date.now
   const cache = new Map();
   const pending = new Map();
 
-  async function queryOnce(path) {
+  async function query(path) {
     const response = await request(`${API_BASE}${path}`, {
       headers: { Authorization: `Bearer ${apiKey}` },
       signal: AbortSignal.timeout(3000),
@@ -66,14 +66,11 @@ export function createGameIconResolver({ apiKey, request = fetch, now = Date.now
     return success && Array.isArray(data) ? data : [];
   }
 
-  async function query(path) {
+  async function findIconWithRetries(name, normalized, steamId) {
     for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        return await queryOnce(path);
-      } catch {
-        if (attempt === 3) return [];
-        await delay(250 * attempt);
-      }
+      const url = await findIcon(name, normalized, steamId).catch(() => null);
+      if (url || attempt === 3) return url;
+      await delay(250 * attempt);
     }
   }
 
@@ -104,18 +101,18 @@ export function createGameIconResolver({ apiKey, request = fetch, now = Date.now
     const key = steamId ? `steam:${steamId}` : `name:${normalized}`;
     const cached = cache.get(key);
     if (cached && cached.expires > now()) return cached.url;
-    if (pending.has(key)) return undefined;
+    if (pending.has(key)) return pending.get(key);
 
-    const lookup = findIcon(game.name, normalized, steamId)
-      .catch(() => null)
+    const lookup = findIconWithRetries(game.name, normalized, steamId)
       .then((url) => {
         cache.delete(key);
         cache.set(key, { url, expires: now() + (url ? FOUND_TTL : MISSING_TTL) });
         if (cache.size > MAX_ENTRIES) cache.delete(cache.keys().next().value);
+        return url;
       })
       .finally(() => pending.delete(key));
     pending.set(key, lookup);
-    return undefined;
+    return lookup;
   };
 }
 
